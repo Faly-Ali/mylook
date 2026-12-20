@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MLAE</title>
+<meta name="theme-color" content="#7C3AED">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MLAE">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwMCIgZmlsbD0iIzdDM0FFRCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyODAiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIj5NPC90ZXh0Pjwvc3ZnPg==">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+:root{--main:#7C3AED;--bg:#fff}
+body{background:var(--bg);display:flex;overflow-x:hidden}
+aside{width:200px;background:var(--main);color:#fff;min-height:100vh;padding:12px;position:fixed;z-index:20}
+aside h2{background:#fff;color:var(--main);text-align:center;padding:10px;border-radius:12px;font-size:26px;cursor:pointer;width:100%}
+aside button{display:block;width:100%;margin:8px 0;padding:11px;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;text-align:left;cursor:pointer;font-size:14px}
+aside button:hover{background:#fff;color:var(--main)}
+main{margin-left:200px;flex:1;padding:12px;min-width:0}
+header{display:flex;gap:6px;align-items:center;position:sticky;top:0;background:#fff;padding:8px;z-index:10;flex-wrap:wrap}
+header input{flex:1;min-width:120px;padding:11px;border-radius:20px;border:1px solid #ddd}
+header button{padding:10px 12px;border-radius:20px;border:0;background:var(--main);color:#fff;cursor:pointer;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.card{background:#fff;border:1px solid #eee;border-radius:16px;overflow:hidden;cursor:pointer}
+.card img{width:100%;height:170px;object-fit:cover;background:#f0f0f0}
+.card .p{padding:11px}
+.badge{background:var(--main);color:#fff;padding:4px 9px;border-radius:20px;font-size:12px}
+.crown{background:gold;color:#000;padding:4px 9px;border-radius:20px;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);justify-content:center;align-items:center;z-index:99;padding:10px}
+.modal .box{background:#fff;width:100%;max-width:460px;padding:18px;border-radius:16px;max-height:92vh;overflow:auto}
+.modal input,.modal select,.modal textarea{width:100%;padding:11px;margin:7px 0;border:1px solid #ddd;border-radius:10px}
+.btn{width:100%;padding:12px;background:var(--main);color:#fff;border:0;border-radius:10px;cursor:pointer;margin-top:8px}
+.btn2{background:#111}
+.hidden{display:none}
+.adminBox{border:2px solid var(--main);padding:12px;border-radius:12px;margin:10px 0}
+.tipCard{background:linear-gradient(135deg,var(--main),#EC4899);color:#fff;padding:14px;border-radius:16px;margin:10px 0}
+.tipCard2{background:linear-gradient(135deg,#F59E0B,#EF4444);color:#fff;padding:14px;border-radius:16px;margin:10px 0}
+.tipCard3{background:linear-gradient(135deg,#10B981,#06B6D4);color:#fff;padding:14px;border-radius:16px;margin:10px 0}
+.small{font-size:12px;color:#666;margin:2px 0 8px}
+aside a.help-btn{display:block;margin-top:12px;background:#fff;color:var(--main);border-radius:12px;padding:10px;text-decoration:none;text-align:center;font-weight:800;font-size:12px}
+@media(max-width:700px){aside{width:72px;padding:8px}aside h2{font-size:14px;padding:8px 2px;word-break:break-all;line-height:1.1}aside span,aside p{display:none}aside button{font-size:20px;text-align:center;padding:10px 0}main{margin-left:72px}aside a.help-btn{font-size:20px;padding:8px}aside a.help-btn span{display:none}}
+</style>
+</head>
+<body>
+<aside>
+<h2 id="mlaeLogo">MLAE</h2>
+<div id="logoMenu" class="hidden" style="background:#fff;padding:10px;border-radius:12px"><button class="btn" onclick="openModal('adminModal')">👑 ADMIN</button></div>
+<button onclick="showTab('accueil')">🏠 <span data-t="home">Accueil</span></button>
+<button onclick="showTab('tendance')">🔥 <span data-t="trend">Tendance</span></button>
+<button onclick="showTab('etoile')">⭐ <span data-t="star">Étoile</span></button>
+<button onclick="showTab('astuces')">💡 <span data-t="tips">Astuces</span></button>
+<button onclick="showTab('tableau')">📊 <span data-t="board">Tableau</span></button>
+<button onclick="showTab('parametres')">⚙️ <span data-t="settings">Paramètres</span></button>
+<p style="font-size:11px;margin-top:10px">Créateurs peuvent discuter entre eux</p>
+<button id="installBtn" onclick="installPWA()" style="display:none;width:100%;margin:8px 0;padding:11px;background:#fff;color:var(--main);border:0;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer">📲 <span>Installer l'app</span></button>
+<a href="https://wa.me/2290190356015?text=Bonjour%2C%20j%27ai%20besoin%20d%27aide%20sur%20MLAE" target="_blank" class="help-btn">💬 <span>Besoin d'aide ?</span></a>
+</aside>
+<main>
+<header>
+<input id="search" placeholder="Rechercher une vitrine..." oninput="render()">
+<button onclick="openModal('notifModal')">🔔 <span id="notifCount">0</span></button>
+<button onclick="openProfile()">👤 <span id="userLabel">Invité</span></button>
+<button onclick="openAuthChoice()"><span data-t="account">Compte</span></button>
+</header>
+<div id="tab-accueil">
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">
+<button onclick="filterCat='Tous';render()" data-t="all">Tous</button>
+<button onclick="openAuthChoice()" data-t="join">+ S'inscrire Client / Créateur</button>
+<button onclick="openModal('createModal')" data-t="create">+ Créer ma vitrine</button>
+</div>
+<div id="vitrines" class="grid"></div>
+<div id="templates"></div>
+</div>
+<div id="tab-tendance" class="hidden"><h3>🔥 <span data-t="trend">Tendance</span></h3><div id="tendanceList" class="grid"></div></div>
+<div id="tab-etoile" class="hidden">
+<h3>⭐ <span data-t="star">Étoile</span> - <span data-t="myVitrine">Ma Vitrine + Avis</span></h3>
+<p data-t="sansRecherche">Sans barre de recherche ici.</p>
+<h4 style="margin-top:12px" data-t="myVitrine">🏪 Ma Vitrine</h4>
+<div id="myVitrineBox"></div>
+<h4 style="margin-top:12px" data-t="avisClients">⭐ Avis clients</h4>
+<div id="avisBox"></div>
+<h4 style="margin-top:12px" data-t="repondreAvis">💬 Répondre aux avis</h4>
+<div id="repondreAvisBox"><p data-t="repondreInfo">Tes réponses s'affichent sous chaque avis.</p></div>
+<button class="btn" onclick="shareAll()" data-t="shareBtn">Partager ma vitrine</button>
+</div>
+<div id="tab-astuces" class="hidden">
+<h3 data-t="tipsTitle">💡 Astuces</h3>
+<div class="tipCard"><h4 data-t="tip1Title">📸 1. Photo nette</h4><p data-t="tip1Text">Mets TA propre photo. Format 16:9.</p></div>
+<div class="tipCard2"><h4 data-t="tip2Title">⚡ 2. Boost 2000F</h4><p data-t="tip2Text">Boost = tu montes en haut. 7 jours = Couronne 👑</p></div>
+<div class="tipCard3"><h4 data-t="tip3Title">👑 3. Couronne 5 jours</h4><p data-t="tip3Text">Couronne = Référence. Prolonger 540F.</p></div>
+<div class="tipCard"><h4 data-t="tip4Title">🤝 4. Créateurs entre eux</h4><p data-t="tip4Text">Un créateur peut demander les services d'un autre.</p></div>
+<div class="tipCard2"><h4 data-t="tip5Title">🔥 5. CONSTANCE</h4><p data-t="tip5Text">Réponds vite sur WhatsApp.</p></div>
+</div>
+<div id="tab-tableau" class="hidden"><h3>📊 <span data-t="board">Tableau</span></h3><div id="tableauBox"></div></div>
+<div id="tab-parametres" class="hidden">
+<h3>⚙️ <span data-t="settings">Paramètres</span></h3>
+<label data-t="langLabel">🌍 Langue - Toute la page change</label>
+<select id="lang" onchange="changeLang()"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ko">한국어</option></select>
+<label data-t="colorLabel">🎨 Couleur du site - Toute la page change</label>
+<select id="colorChoice" onchange="onColorChange()">
+<optgroup label="Gratuit - Immédiat"><option value="violet">Violet - Base</option><option value="vert">Vert</option><option value="chocolat">Chocolat</option><option value="caramel">Caramel</option><option value="gris">Gris</option><option value="jaune">Jaune</option><option value="orange">Orange</option><option value="beige">Beige</option><option value="rouge">Rouge</option><option value="bleu">Bleu</option><option value="dore">Doré</option><option value="rose">Rose</option><option value="rosebonbon">Rose Bonbon</option></optgroup>
+<optgroup label="Payant - 500F - Admin doit confirmer"><option value="blanc">Blanc - 500F</option><option value="noir">Noir - 500F</option><option value="indigo">Indigo - 500F</option></optgroup>
+<optgroup label="Premium - 800F - Admin doit confirmer"><option value="arcenciel">Arc-en-ciel - 800F</option><option value="melange">Mélange - 800F</option></optgroup>
+</select>
+<p id="colorStatus" style="font-size:13px;margin:8px 0;color:green;font-weight:bold"></p>
+<button class="btn" onclick="askColor()" data-t="askColor">Demander / Appliquer cette couleur</button>
+<div class="adminBox">
+<h4 data-t="regleVitrines">🏪 Règle Vitrines</h4>
+<p data-t="regleGratuit">Gratuit : 1 vitrine par domaine, max 2 domaines.</p>
+<p data-t="reglePayant">Payant 1000F : 2 vitrines même domaine = 1000F / 3ème domaine = 1000F</p>
+<button class="btn" onclick="requestAction('Vitrine extra 1000F - Demande')" data-t="demanderVitrineExtra">Demander Vitrine Extra 1000F</button>
+</div>
+<button class="btn btn2" onclick="requestAction('Parrainage')" data-t="sponsor">🤝 Parrainage</button>
+<button class="btn" onclick="requestAction('Abonnement 5000F/mois')" data-t="abo">Abonnement 5000F/mois</button>
+<button class="btn btn2" onclick="requestAction('Retour Créateur vers Client 2500F')" data-t="retour">Retour Créateur → Client - 2500F</button>
+<button class="btn" onclick="requestAction('Demande 3ème compte')" data-t="demander3e">Demander 3ème compte</button>
+<h4 style="margin-top:12px">📋 Mes demandes en attente</h4>
+<div id="mesDemandesBox"></div>
+<button class="btn btn2" onclick="deleteMyAccount()" data-t="deleteAcc">Supprimer mon compte</button>
+<button class="btn" onclick="logout()" data-t="logout">🚪 Se déconnecter</button>
+</div>
+<div id="tab-admin" class="hidden">
+<h3 data-t="adminTitle">👑 ADMIN - Sans limite de temps</h3>
+<p data-t="adminInfo">Tu confirmes manuellement tout, une fois confirmé ça agit auto.</p>
+<button class="btn btn2" onclick="backToClient()" data-t="adminBack">← Retour en mode Client</button>
+<div id="adminStats"></div>
+<h4 data-t="adminDemandes">Demandes à confirmer</h4>
+<div id="adminRequests"></div>
+<h4 data-t="adminVitrines">Vitrines</h4>
+<div id="adminVitrines"></div>
+</div>
+</main>
+<div id="authChoiceModal" class="modal"><div class="box"><h3 data-t="authChoice">Compte</h3><button class="btn" onclick="closeModal('authChoiceModal');openModal('signupModal')" data-t="signupBtn">📝 S'inscrire</button><button class="btn btn2" onclick="closeModal('authChoiceModal');openModal('loginModal')" data-t="loginBtn">🔑 Se connecter</button><button class="btn btn2" onclick="closeModal('authChoiceModal')" data-t="fermer">Fermer</button></div></div>
+<div id="signupModal" class="modal"><div class="box"><h3 data-t="register">Inscription - Tu choisis</h3><label data-t="authRole">Je veux m'inscrire comme :</label><select id="uRole"><option value="Client">Client</option><option value="Créateur">Créateur</option></select><input id="uName" data-p="authNom" placeholder="Nom"><input id="uEmail" type="email" data-p="authEmail" placeholder="E-mail"><input id="uPass" type="password" data-p="authPass" placeholder="Mot de passe"><label data-t="authPhoto">📸 Photo profil - OPTIONNELLE</label><input type="file" id="uPhotoFile" accept="image/*" onchange="checkPhotoProfil(this)"><p class="small" data-t="authPhotoInfo">Tous formats acceptés. Si vide → photo Unsplash par défaut.</p><img id="uPhotoPreview" style="width:80px;height:80px;object-fit:cover;border-radius:50%;display:none"><input id="uLoc" data-p="authLoc" placeholder="Localisation"><button class="btn" onclick="createAccount()" data-t="createAcc">Créer mon compte</button><button class="btn btn2" onclick="closeModal('signupModal')" data-t="fermer">Fermer</button></div></div>
+<div id="loginModal" class="modal"><div class="box"><h3 data-t="loginTitle">Connexion</h3><input id="lEmail" type="email" data-p="authEmail" placeholder="E-mail"><input id="lPass" type="password" data-p="authPass" placeholder="Mot de passe"><button class="btn" onclick="login()" data-t="loginBtn">🔑 Se connecter</button><button class="btn btn2" onclick="closeModal('loginModal')" data-t="fermer">Fermer</button><p id="loginError" style="color:red;margin-top:8px"></p></div></div>
+<div id="createModal" class="modal"><div class="box"><h3 data-t="createVitrineTitle">Créer ma vitrine</h3><input id="vNom" data-p="vNom" placeholder="Nom vitrine"><select id="vCat"></select><input id="vLieu" data-p="vLieu" placeholder="Lieu"><label data-t="vPhoto">📸 Photo vitrine - Téléverse TA photo</label><input type="file" id="vPhotoFile" accept="image/*" onchange="checkPhotoVitrine(this)"><p class="small" data-t="vPhotoInfo">Tous formats acceptés.</p><img id="vPhotoPreview" style="width:100%;height:140px;object-fit:cover;border-radius:10px;display:none"><textarea id="vDesc" data-p="vDesc" placeholder="Description"></textarea><button class="btn" onclick="createVitrine()" data-t="vCreer">Créer vitrine</button><button class="btn btn2" onclick="closeModal('createModal')" data-t="fermer">Fermer</button></div></div>
+<div id="detailModal" class="modal"><div class="box"><div id="detailContent"></div><button class="btn btn2" onclick="closeModal('detailModal')" data-t="fermer">Fermer</button></div></div>
+<div id="notifModal" class="modal"><div class="box"><h3 data-t="notifTitle">Notifications</h3><div id="notifList"></div><button class="btn btn2" onclick="closeModal('notifModal')" data-t="fermer">Fermer</button></div></div>
+<div id="adminModal" class="modal"><div class="box"><h3 data-t="adminCodeTitle">👑 Code Admin</h3><p data-t="adminCodeInfo">Logo MLAE → Admin → Code → Entrer.</p><input id="adminCode" type="password" data-p="adminCodePlaceholder" placeholder="Ton code Admin"><button class="btn" onclick="checkAdmin()" data-t="adminEnter">Entrer en Admin</button><button class="btn btn2" onclick="closeModal('adminModal')" data-t="fermer">Fermer</button><p id="adminError" style="color:red"></p></div></div>
+<div id="installModal" class="modal"><div class="box" style="text-align:center"><div style="font-size:48px">📲</div><h3>Installer MLAE</h3><p style="font-size:13px;color:#666;margin-top:8px">Ajoute MLAE à ton écran d'accueil pour y accéder en 1 clic, comme une vraie application.</p><button class="btn" onclick="confirmInstall()">✅ Installer maintenant</button><button class="btn btn2" onclick="closeModal('installModal')">Plus tard</button></div></div>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script>
+const ADMIN_CODE = "ARDE16042009";
+const ADMIN_EMAIL = "royalahl123@gmail.com";
+const WA_ADMIN = "2290190356015";
+const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&h=200&fit=crop";
+
+/* ============ PWA INTÉGRÉE ============ */
+(function initPWA(){
+  const iconSvg = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwMCIgZmlsbD0iIzdDM0FFRCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyODAiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIj5NPC90ZXh0Pjwvc3ZnPg==";
+  const manifest = {
+    name: "MLAE - Vitrines Africaines",
+    short_name: "MLAE",
+    description: "Crée ta vitrine en ligne gratuitement.",
+    start_url: location.pathname,
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#FFFFFF",
+    theme_color: "#7C3AED",
+    lang: "fr",
+    icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+  };
+  try{
+    const mBlob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+    const mUrl = URL.createObjectURL(mBlob);
+    let link = document.querySelector('link[rel="manifest"]');
+    if(!link){ link = document.createElement('link'); link.rel='manifest'; document.head.appendChild(link); }
+    link.href = mUrl;
+  }catch(e){ console.log('Manifest Blob error:', e); }
+
+  if('serviceWorker' in navigator){
+    const swCode = "self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});";
+    try{
+      const swBlob = new Blob([swCode], {type:'application/javascript'});
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(err=>console.log('SW Blob:', err.message));
+    }catch(e){ console.log('SW Blob error:', e); }
+  }
+
+  window.addEventListener('beforeinstallprompt', (e)=>{
+    e.preventDefault();
+    window._deferredPrompt = e;
+    const btn = document.getElementById('installBtn');
+    if(btn) btn.style.display = 'block';
+    if(!sessionStorage.getItem('installShown')){
+      setTimeout(()=>{
+        sessionStorage.setItem('installShown','1');
+        if(window._deferredPrompt && document.getElementById('installModal')) openModal('installModal');
+      }, 5000);
+    }
+  });
+  window.addEventListener('appinstalled', ()=>{
+    window._deferredPrompt = null;
+    const btn = document.getElementById('installBtn');
+    if(btn) btn.style.display = 'none';
+    closeModal('installModal');
+    alert("✅ MLAE est installée sur ton écran d'accueil !");
+  });
+})();
+
+async function confirmInstall(){
+  if(window._deferredPrompt){
+    window._deferredPrompt.prompt();
+    await window._deferredPrompt.userChoice;
+    window._deferredPrompt = null;
+    closeModal('installModal');
+  } else {
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    if(isIOS){
+      alert("Sur iPhone :\n1. Touche Partager (carré avec flèche en haut)\n2. Choisis « Sur l'écran d'accueil »\n3. Touche Ajouter");
+    } else {
+      alert("Ton navigateur ne propose pas l'installation automatique. Va dans son menu → « Installer l'application » ou « Ajouter à l'écran d'accueil ».");
+    }
+    closeModal('installModal');
+  }
+}
+function installPWA(){ openModal('installModal'); }
+
+/* ============ FIREBASE ============ */
+firebase.initializeApp({
+  apiKey: "AIzaSyCX3nPaEwsxBoo2gGdX1XQ5VpXvgOj9J7I",
+  authDomain: "mylookart.firebaseapp.com",
+  projectId: "mylookart",
+  storageBucket: "mylookart.firebasestorage.app",
+  messagingSenderId: "124961253221",
+  appId: "1:124961253221:web:1eef811cd0d80703b4238c"
+});
+const auth = firebase.auth();
+const db = firebase.firestore();
+const COL_V = db.collection('mlae_vitrines');
+const COL_R = db.collection('mlae_requests');
+const COL_N = db.collection('mlae_notifs');
+const COL_U = db.collection('mlae_unlocked');
+const COL_USER = db.collection('mlae_users');
+
+let vitrines=[], requests=[], notifs=[], unlocked=['violet'];
+let user=null, fbUser=null;
+let currentColor=localStorage.getItem('mlae_color')||'violet';
+let filterCat='Tous', adminFails=0, isAdmin=localStorage.getItem('mlae_isAdmin')==='1';
+
+function openModal(id){document.getElementById(id).style.display='flex'}
+function closeModal(id){document.getElementById(id).style.display='none'}
+function addNotif(t, toEmail){ return COL_N.add({text:t, date:Date.now(), toEmail: toEmail || ADMIN_EMAIL}); }
+function compressImage(file, maxWidth, quality){
+  return new Promise((resolve)=>{
+    let reader=new FileReader();
+    reader.onload=e=>{
+      let img=new Image();
+      img.onload=()=>{
+        let canvas=document.createElement('canvas');
+        let w=img.width, h=img.height;
+        if(w>maxWidth){ h=Math.round(h*maxWidth/w); w=maxWidth; }
+        canvas.width=w; canvas.height=h;
+        let ctx=canvas.getContext('2d');
+        ctx.drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg',quality));
+      };
+      img.onerror=()=>resolve(e.target.result);
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* AUTH STATE */
+auth.onAuthStateChanged(async (u)=>{
+  fbUser = u;
+  if(u){
+    let doc = await COL_USER.doc(u.email).get();
+    if(doc.exists){
+      user = doc.data();
+      document.getElementById('userLabel').innerText = user.nom+" ("+user.role+")";
+      watchMyUser();
+    } else {
+      user = {nom:u.email.split('@')[0], email:u.email, role:"Client", comptes:1, photo:DEFAULT_AVATAR, loc:"", isAdmin:(u.email===ADMIN_EMAIL)};
+      await COL_USER.doc(u.email).set(user);
+      document.getElementById('userLabel').innerText = user.nom+" ("+user.role+")";
+    }
+  } else {
+    user = null;
+    document.getElementById('userLabel').innerText = "Invité";
+  }
+  render(); renderMesDemandes(); renderTableau();
+});
+
+let userUnsub = null;
+function watchMyUser(){
+  if(userUnsub){ userUnsub(); userUnsub = null; }
+  if(!user || !user.email) return;
+  userUnsub = COL_USER.doc(user.email).onSnapshot(doc=>{
+    if(!doc.exists) return;
+    let data = doc.data();
+    if(data.role && data.role !== user.role){
+      user.role = data.role;
+      alert("Ton rôle a été changé en : "+data.role);
+      document.getElementById('userLabel').innerText=user.nom+" ("+user.role+")";
+      render();
+    }
+    if(data.comptes) user.comptes = data.comptes;
+  });
+}
+
+function openAuthChoice(){ openModal('authChoiceModal'); }
+
+async function createAccount(){
+  let role=document.getElementById('uRole').value;
+  let n=document.getElementById('uName').value;
+  let e=document.getElementById('uEmail').value.trim().toLowerCase();
+  let p=document.getElementById('uPass').value;
+  if(!n||!e||!p) return alert("Remplis Nom + E-mail + Mot de passe");
+  if(p.length<6) return alert("Mot de passe : 6 caractères minimum");
+  let photoProfil = window._uPhotoData || DEFAULT_AVATAR;
+  try{
+    await auth.createUserWithEmailAndPassword(e, p);
+    let newUser = {nom:n, email:e, photo:photoProfil, loc:document.getElementById('uLoc').value||"", role:role, comptes:1, isAdmin:(e===ADMIN_EMAIL), createdAt:Date.now()};
+    await COL_USER.doc(e).set(newUser);
+    user = newUser;
+    window._uPhotoData = "";
+    document.getElementById('uName').value=''; document.getElementById('uEmail').value=''; document.getElementById('uPass').value='';
+    closeModal('signupModal');
+    alert("Compte "+role+" créé !");
+  }catch(err){ alert("Erreur : "+err.message); }
+}
+
+async function login(){
+  let e=document.getElementById('lEmail').value.trim().toLowerCase();
+  let p=document.getElementById('lPass').value;
+  if(!e||!p) return;
+  try{
+    await auth.signInWithEmailAndPassword(e, p);
+    closeModal('loginModal');
+    document.getElementById('lEmail').value=''; document.getElementById('lPass').value='';
+    alert("Connexion réussie !");
+  }catch(err){ document.getElementById('loginError').innerText = "Erreur : "+err.message; }
+}
+
+async function logout(){
+  if(!confirm("Se déconnecter ?")) return;
+  await auth.signOut();
+  alert("Déconnecté.");
+}
+
+/* SNAPSHOTS */
+COL_V.orderBy('createdAt','desc').onSnapshot(s=>{
+  vitrines = s.docs.map(d=>{const o=d.data(); o.id=d.id; return o;});
+  render();
+  if(!document.getElementById('tab-etoile').classList.contains('hidden')) renderEtoile();
+  if(!document.getElementById('tab-tableau').classList.contains('hidden')) renderTableau();
+  if(isAdmin) renderAdmin();
+});
+COL_R.orderBy('date','desc').onSnapshot(s=>{
+  requests = s.docs.map(d=>{const o=d.data(); o.id=d.id; return o;});
+  if(isAdmin) renderAdmin();
+  renderMesDemandes();
+  if(!document.getElementById('tab-tableau').classList.contains('hidden')) renderTableau();
+});
+COL_N.orderBy('date','desc').limit(50).onSnapshot(s=>{
+  const monEmail = user ? user.email : null;
+  const isAdm = isAdmin || (user && user.email===ADMIN_EMAIL);
+  notifs = s.docs.map(d=>d.data()).filter(n=>{
+    if(isAdm) return true;
+    return n.toEmail === monEmail;
+  }).map(n=>n.text);
+  document.getElementById('notifCount').innerText=notifs.length;
+  document.getElementById('notifList').innerHTML=notifs.map(n=>`<p>• ${n}</p>`).join('')||"Aucune notification";
+});
+COL_U.onSnapshot(s=>{
+  const monId = user ? user.email : null;
+  if(!monId){ unlocked = ['violet']; return; }
+  const arr = s.docs.map(d=>d.data()).filter(d=>d.clientId===monId).map(d=>d.color);
+  unlocked = ['violet', ...arr.filter(c=>c!=='violet')];
+});
+
+function showTab(t){
+  ['accueil','tendance','etoile','astuces','tableau','parametres','admin'].forEach(x=>{let e=document.getElementById('tab-'+x); if(e) e.classList.add('hidden')});
+  document.getElementById('tab-'+t).classList.remove('hidden');
+  let s=document.getElementById('search');
+  s.style.display = (t==='accueil'||t==='tendance'||t==='parametres') ? 'block' : 'none';
+  if(t==='etoile') renderEtoile();
+  if(t==='parametres') renderMesDemandes();
+  if(t==='tableau') renderTableau();
+  if(t==='admin' && isAdmin) renderAdmin();
+  render();
+}
+
+/* COULEURS */
+const FREE_COLORS={violet:"#7C3AED",vert:"#16A34A",chocolat:"#6B4226",caramel:"#C68B59",gris:"#6B7280",jaune:"#EAB308",orange:"#FF6B00",beige:"#D6C9A8",rouge:"#DC2626",bleu:"#2563EB",dore:"#C9A227",rose:"#EC4899",rosebonbon:"#FF77B7"};
+const PAID_COLORS={blanc:"#F8F8F8",noir:"#111111",indigo:"#4F46E5"};
+const PREMIUM_COLORS={arcenciel:"linear-gradient(90deg,red,orange,yellow,green,blue,violet)",melange:"linear-gradient(135deg,#7C3AED,#EC4899,#F59E0B)"};
+
+function applyColorReal(name){
+  currentColor=name; localStorage.setItem('mlae_color',name);
+  if(FREE_COLORS[name]||PAID_COLORS[name]){
+    let c=FREE_COLORS[name]||PAID_COLORS[name];
+    document.documentElement.style.setProperty('--main',c);
+    document.body.style.background="#fff";
+    document.querySelector('aside').style.background=c;
+    document.querySelectorAll('header button, .btn, .badge').forEach(el=>{ if(!el.classList.contains('btn2')) el.style.background=c; });
+  } else if(PREMIUM_COLORS[name]){
+    document.documentElement.style.setProperty('--main',"#7C3AED");
+    document.body.style.background=PREMIUM_COLORS[name];
+    document.querySelector('aside').style.background="linear-gradient(135deg,#7C3AED,#EC4899)";
+  }
+  let st=document.getElementById('colorStatus'); if(st) st.innerText="Couleur appliquée : "+name;
+}
+function onColorChange(){
+  let c=document.getElementById('colorChoice').value;
+  if(FREE_COLORS[c]){ applyColorReal(c); return; }
+  if(PAID_COLORS[c]||PREMIUM_COLORS[c]){
+    let price=PAID_COLORS[c]?500:800;
+    if(unlocked.includes(c)){ applyColorReal(c); return; }
+    document.getElementById('colorStatus').innerText="Couleur "+c+" = "+price+"F. Clique sur Demander.";
+  }
+}
+async function askColor(){
+  if(!checkInteraction()) return;
+  let c=document.getElementById('colorChoice').value;
+  if(FREE_COLORS[c]){ applyColorReal(c); alert("Couleur gratuite appliquée : "+c); return; }
+  if(unlocked.includes(c)){ applyColorReal(c); alert("Couleur déjà débloquée : "+c); return; }
+  let price=PAID_COLORS[c]?500:800;
+  await COL_R.add({type:"Couleur "+c+" - "+price+"F", from:user.nom+" ("+user.role+")", fromEmail: user.email, date:Date.now(), status:"En attente", color:c, price:price});
+  await addNotif("🆕 Demande couleur "+c+" "+price+"F par "+user.nom, ADMIN_EMAIL);
+  document.getElementById('colorStatus').innerText="Demande envoyée : "+c+" "+price+"F - En attente de confirmation Admin.";
+  alert("Demande envoyée : "+c+" "+price+"F. L'Admin doit confirmer.");
+}
+
+/* ============ 7 LANGUES ============ */
+const LANG_ALL={
+fr:{home:"Accueil",trend:"Tendance",star:"Étoile",tips:"Astuces",board:"Tableau",settings:"Paramètres",account:"Compte",all:"Tous",join:"+ S'inscrire Client / Créateur",create:"+ Créer ma vitrine",shareBtn:"Partager ma vitrine",langLabel:"🌍 Langue - Toute la page change",colorLabel:"🎨 Couleur du site - Toute la page change",askColor:"Demander cette couleur",sponsor:"🤝 Parrainage",deleteAcc:"Supprimer mon compte",register:"Inscription - Tu choisis",createAcc:"Créer mon compte",search:"Rechercher une vitrine...",guest:"Invité",templatesTitle:"26 templates - Choisis ton métier",noVitrine:"Aucune vitrine pour le moment.",myVitrine:"🏪 Ma Vitrine",avisClients:"⭐ Avis clients",repondreAvis:"💬 Répondre aux avis",repondreInfo:"Tes réponses s'affichent sous chaque avis.",sansRecherche:"Sans barre de recherche ici.",tipsTitle:"💡 Astuces",tip1Title:"📸 1. Photo nette",tip1Text:"Mets TA propre photo. Format 16:9.",tip2Title:"⚡ 2. Boost 2000F",tip2Text:"Boost = tu montes en haut. 7 jours = Couronne 👑",tip3Title:"👑 3. Couronne 5 jours",tip3Text:"Couronne = Référence. Prolonger 540F.",tip4Title:"🤝 4. Créateurs entre eux",tip4Text:"Un créateur peut demander les services d'un autre.",tip5Title:"🔥 5. CONSTANCE",tip5Text:"Réponds vite sur WhatsApp.",regleVitrines:"🏪 Règle Vitrines",regleGratuit:"Gratuit : 1 vitrine par domaine, max 2 domaines.",reglePayant:"Payant 1000F : 2 vitrines même domaine = 1000F / 3ème domaine = 1000F",demanderVitrineExtra:"Demander Vitrine Extra 1000F",abo:"Abonnement 5000F/mois",retour:"Retour Créateur → Client - 2500F",demander3e:"Demander 3ème compte",adminTitle:"👑 ADMIN - Sans limite de temps",adminInfo:"Tu confirmes manuellement tout, une fois confirmé ça agit auto.",adminBack:"← Retour en mode Client",adminDemandes:"Demandes à confirmer",adminVitrines:"Vitrines",adminAucune:"Aucune demande",authTitle:"Inscription - Tu choisis",authRole:"Je veux m'inscrire comme :",authNom:"Nom",authEmail:"E-mail",authPass:"Mot de passe",authPhoto:"📸 Photo profil - OPTIONNELLE",authPhotoInfo:"Tous formats acceptés. Si vide → photo Unsplash par défaut.",authLoc:"Localisation",createVitrineTitle:"Créer ma vitrine",vNom:"Nom vitrine",vLieu:"Lieu",vPhoto:"📸 Photo vitrine - Téléverse TA photo",vPhotoInfo:"Tous formats acceptés.",vDesc:"Description",vCreer:"Créer vitrine",fermer:"Fermer",notifTitle:"Notifications",notifAucune:"Aucune notification",adminCodeTitle:"👑 Code Admin",adminCodeInfo:"Logo MLAE → Admin → Code → Entrer.",adminCodePlaceholder:"Ton code Admin",adminEnter:"Entrer en Admin",adminCodeFaux:"Code faux",compte:"Compte",profil:"Profil",detailAvis:"Avis clients :",detailAucunAvis:"Aucun avis pour le moment.",detailWa:"💬 WhatsApp direct",detailDiscuter:"💬 Discuter avec ce Créateur",detailPartager:"🔗 Partager",detailBoost:"Demander Boost 2000F",detailCouronne:"Prolonger Couronne 540F",detailService:"🤝 Demander son service",detailSupprimer:"🗑️ Supprimer",detailCréateur:"Créateur :",detailAdminNote:"Admin : les avis c'est le client qui les met.",detailCreateurNote:"Créateur : l'avis c'est le client qui le met.",avisNote:"Note 1 à 5",avisText:"Ton avis",avisLaisser:"Laisser mon avis",avisReponse:"Ta réponse :",avisRepondre:"Répondre",tendanceAucune:"Pas encore de tendance",tableauCompte:"Crée un compte pour voir ton tableau",authChoice:"Compte",signupBtn:"📝 S'inscrire",loginBtn:"🔑 Se connecter",loginTitle:"Connexion",logout:"🚪 Se déconnecter"},
+en:{home:"Home",trend:"Trending",star:"Star",tips:"Tips",board:"Board",settings:"Settings",account:"Account",all:"All",join:"+ Join Client / Creator",create:"+ Create my showcase",shareBtn:"Share my showcase",langLabel:"🌍 Language - Whole page changes",colorLabel:"🎨 Site color - Whole page changes",askColor:"Request this color",sponsor:"🤝 Sponsorship",deleteAcc:"Delete my account",register:"Register - You choose",createAcc:"Create my account",search:"Search a showcase...",guest:"Guest",templatesTitle:"26 templates - Choose your job",noVitrine:"No showcase yet.",myVitrine:"🏪 My Showcase",avisClients:"⭐ Client reviews",repondreAvis:"💬 Reply to reviews",repondreInfo:"Your replies appear under each review.",sansRecherche:"No search bar here.",tipsTitle:"💡 Tips",tip1Title:"📸 1. Sharp photo",tip1Text:"Use YOUR own photo. 16:9 format.",tip2Title:"⚡ 2. Boost 2000F",tip2Text:"Boost = you go up. 7 days = Crown 👑",tip3Title:"👑 3. Crown 5 days",tip3Text:"Crown = Reference. Extend 540F.",tip4Title:"🤝 4. Creators together",tip4Text:"A creator can ask another for services.",tip5Title:"🔥 5. CONSTANCY",tip5Text:"Reply fast on WhatsApp.",regleVitrines:"🏪 Showcase rules",regleGratuit:"Free: 1 showcase per domain, max 2 domains.",reglePayant:"Paid 1000F: 2 showcases same domain = 1000F / 3rd domain = 1000F",demanderVitrineExtra:"Request Extra Showcase 1000F",abo:"Subscription 5000F/month",retour:"Creator → Client - 2500F",demander3e:"Request 3rd account",adminTitle:"👑 ADMIN - No time limit",adminInfo:"You confirm everything manually, once confirmed it acts automatically.",adminBack:"← Back to Client mode",adminDemandes:"Requests to confirm",adminVitrines:"Showcases",adminAucune:"No request",authTitle:"Register - You choose",authRole:"I want to register as:",authNom:"Name",authEmail:"E-mail",authPass:"Password",authPhoto:"📸 Profile photo - OPTIONAL",authPhotoInfo:"All formats accepted. If empty → default Unsplash photo.",authLoc:"Location",createVitrineTitle:"Create my showcase",vNom:"Showcase name",vLieu:"Place",vPhoto:"📸 Showcase photo - Upload YOUR photo",vPhotoInfo:"All formats accepted.",vDesc:"Description",vCreer:"Create showcase",fermer:"Close",notifTitle:"Notifications",notifAucune:"No notification",adminCodeTitle:"👑 Admin Code",adminCodeInfo:"MLAE logo → Admin → Code → Enter.",adminCodePlaceholder:"Your Admin code",adminEnter:"Enter Admin",adminCodeFaux:"Wrong code",compte:"Account",profil:"Profile",detailAvis:"Client reviews:",detailAucunAvis:"No review yet.",detailWa:"💬 Direct WhatsApp",detailDiscuter:"💬 Chat with this Creator",detailPartager:"🔗 Share",detailBoost:"Request Boost 2000F",detailCouronne:"Extend Crown 540F",detailService:"🤝 Request his service",detailSupprimer:"🗑️ Delete",detailCréateur:"Creator:",detailAdminNote:"Admin: reviews are left by clients.",detailCreateurNote:"Creator: only clients leave reviews.",avisNote:"Rating 1 to 5",avisText:"Your review",avisLaisser:"Leave my review",avisReponse:"Your reply:",avisRepondre:"Reply",tendanceAucune:"No trend yet",tableauCompte:"Create an account to see your board",authChoice:"Account",signupBtn:"📝 Sign up",loginBtn:"🔑 Log in",loginTitle:"Login",logout:"🚪 Log out"},
+es:{home:"Inicio",trend:"Tendencia",star:"Estrella",tips:"Consejos",board:"Tablero",settings:"Ajustes",account:"Cuenta",all:"Todos",join:"+ Unirse Cliente / Creador",create:"+ Crear mi vitrina",shareBtn:"Compartir mi vitrina",langLabel:"🌍 Idioma - Toda la página cambia",colorLabel:"🎨 Color del sitio - Toda la página cambia",askColor:"Solicitar este color",sponsor:"🤝 Patrocinio",deleteAcc:"Eliminar mi cuenta",register:"Registro - Tú eliges",createAcc:"Crear mi cuenta",search:"Buscar una vitrina...",guest:"Invitado",templatesTitle:"26 plantillas - Elige tu oficio",noVitrine:"Sin vitrina por ahora.",myVitrine:"🏪 Mi Vitrina",avisClients:"⭐ Reseñas de clientes",repondreAvis:"💬 Responder a reseñas",repondreInfo:"Tus respuestas aparecen bajo cada reseña.",sansRecherche:"Sin barra de búsqueda aquí.",tipsTitle:"💡 Consejos",tip1Title:"📸 1. Foto nítida",tip1Text:"Usa TU propia foto. Formato 16:9.",tip2Title:"⚡ 2. Boost 2000F",tip2Text:"Boost = subes arriba. 7 días = Corona 👑",tip3Title:"👑 3. Corona 5 días",tip3Text:"Corona = Referencia. Extender 540F.",tip4Title:"🤝 4. Creadores entre sí",tip4Text:"Un creador puede pedir servicios a otro.",tip5Title:"🔥 5. CONSTANCIA",tip5Text:"Responde rápido en WhatsApp.",regleVitrines:"🏪 Reglas de vitrinas",regleGratuit:"Gratis: 1 vitrina por dominio, máx 2 dominios.",reglePayant:"Pago 1000F: 2 vitrinas mismo dominio = 1000F / 3er dominio = 1000F",demanderVitrineExtra:"Solicitar Vitrina Extra 1000F",abo:"Suscripción 5000F/mes",retour:"Creador → Cliente - 2500F",demander3e:"Solicitar 3ª cuenta",adminTitle:"👑 ADMIN - Sin límite de tiempo",adminInfo:"Confirmas todo manualmente, una vez confirmado actúa automáticamente.",adminBack:"← Volver a modo Cliente",adminDemandes:"Solicitudes a confirmar",adminVitrines:"Vitrinas",adminAucune:"Sin solicitudes",authTitle:"Registro - Tú eliges",authRole:"Quiero registrarme como:",authNom:"Nombre",authEmail:"Correo",authPass:"Contraseña",authPhoto:"📸 Foto de perfil - OPCIONAL",authPhotoInfo:"Todos los formatos aceptados. Si vacío → foto Unsplash por defecto.",authLoc:"Ubicación",createVitrineTitle:"Crear mi vitrina",vNom:"Nombre vitrina",vLieu:"Lugar",vPhoto:"📸 Foto vitrina - Sube TU foto",vPhotoInfo:"Todos los formatos aceptados.",vDesc:"Descripción",vCreer:"Crear vitrina",fermer:"Cerrar",notifTitle:"Notificaciones",notifAucune:"Sin notificaciones",adminCodeTitle:"👑 Código Admin",adminCodeInfo:"Logo MLAE → Admin → Código → Entrar.",adminCodePlaceholder:"Tu código Admin",adminEnter:"Entrar en Admin",adminCodeFaux:"Código incorrecto",compte:"Cuenta",profil:"Perfil",detailAvis:"Reseñas de clientes:",detailAucunAvis:"Sin reseñas por ahora.",detailWa:"💬 WhatsApp directo",detailDiscuter:"💬 Chatear con este Creador",detailPartager:"🔗 Compartir",detailBoost:"Solicitar Boost 2000F",detailCouronne:"Extender Corona 540F",detailService:"🤝 Solicitar su servicio",detailSupprimer:"🗑️ Eliminar",detailCréateur:"Creador:",detailAdminNote:"Admin: las reseñas las pone el cliente.",detailCreateurNote:"Creador: la reseña la pone el cliente.",avisNote:"Nota 1 a 5",avisText:"Tu reseña",avisLaisser:"Dejar mi reseña",avisReponse:"Tu respuesta:",avisRepondre:"Responder",tendanceAucune:"Sin tendencia aún",tableauCompte:"Crea una cuenta para ver tu tablero",authChoice:"Cuenta",signupBtn:"📝 Registrarse",loginBtn:"🔑 Iniciar sesión",loginTitle:"Iniciar sesión",logout:"🚪 Cerrar sesión"},
+de:{home:"Start",trend:"Trend",star:"Stern",tips:"Tipps",board:"Tafel",settings:"Einstellungen",account:"Konto",all:"Alle",join:"+ Anmelden Kunde / Ersteller",create:"+ Meine Vitrine erstellen",shareBtn:"Meine Vitrine teilen",langLabel:"🌍 Sprache - Ganze Seite ändert sich",colorLabel:"🎨 Seitenfarbe - Ganze Seite ändert sich",askColor:"Diese Farbe anfordern",sponsor:"🤝 Patenschaft",deleteAcc:"Mein Konto löschen",register:"Anmeldung - Du wählst",createAcc:"Mein Konto erstellen",search:"Eine Vitrine suchen...",guest:"Gast",templatesTitle:"26 Vorlagen - Wähle deinen Beruf",noVitrine:"Noch keine Vitrine.",myVitrine:"🏪 Meine Vitrine",avisClients:"⭐ Kundenbewertungen",repondreAvis:"💬 Auf Bewertungen antworten",repondreInfo:"Deine Antworten erscheinen unter jeder Bewertung.",sansRecherche:"Keine Suchleiste hier.",tipsTitle:"💡 Tipps",tip1Title:"📸 1. Scharfes Foto",tip1Text:"Benutze DEIN eigenes Foto. 16:9 Format.",tip2Title:"⚡ 2. Boost 2000F",tip2Text:"Boost = du steigst nach oben. 7 Tage = Krone 👑",tip3Title:"👑 3. Krone 5 Tage",tip3Text:"Krone = Referenz. Verlängern 540F.",tip4Title:"🤝 4. Ersteller untereinander",tip4Text:"Ein Ersteller kann die Dienste eines anderen anfragen.",tip5Title:"🔥 5. BESTÄNDIGKEIT",tip5Text:"Antworte schnell auf WhatsApp.",regleVitrines:"🏪 Vitrinen-Regeln",regleGratuit:"Kostenlos: 1 Vitrine pro Domäne, max 2 Domänen.",reglePayant:"Bezahlt 1000F: 2 Vitrinen gleiche Domäne = 1000F / 3. Domäne = 1000F",demanderVitrineExtra:"Extra-Vitrine 1000F anfordern",abo:"Abonnement 5000F/Monat",retour:"Ersteller → Kunde - 2500F",demander3e:"3. Konto anfordern",adminTitle:"👑 ADMIN - Keine Zeitbegrenzung",adminInfo:"Du bestätigst alles manuell, einmal bestätigt wirkt es automatisch.",adminBack:"← Zurück in Kundenmodus",adminDemandes:"Anfragen zu bestätigen",adminVitrines:"Vitrinen",adminAucune:"Keine Anfrage",authTitle:"Anmeldung - Du wählst",authRole:"Ich möchte mich anmelden als:",authNom:"Name",authEmail:"E-Mail",authPass:"Passwort",authPhoto:"📸 Profilfoto - OPTIONAL",authPhotoInfo:"Alle Formate akzeptiert. Wenn leer → Unsplash-Standardfoto.",authLoc:"Standort",createVitrineTitle:"Meine Vitrine erstellen",vNom:"Vitrinenname",vLieu:"Ort",vPhoto:"📸 Vitrinenfoto - Lade DEIN Foto hoch",vPhotoInfo:"Alle Formate akzeptiert.",vDesc:"Beschreibung",vCreer:"Vitrine erstellen",fermer:"Schließen",notifTitle:"Benachrichtigungen",notifAucune:"Keine Benachrichtigung",adminCodeTitle:"👑 Admin-Code",adminCodeInfo:"MLAE-Logo → Admin → Code → Enter.",adminCodePlaceholder:"Dein Admin-Code",adminEnter:"Als Admin eintreten",adminCodeFaux:"Falscher Code",compte:"Konto",profil:"Profil",detailAvis:"Kundenbewertungen:",detailAucunAvis:"Noch keine Bewertung.",detailWa:"💬 Direktes WhatsApp",detailDiscuter:"💬 Mit diesem Ersteller chatten",detailPartager:"🔗 Teilen",detailBoost:"Boost 2000F anfordern",detailCouronne:"Krone verlängern 540F",detailService:"🤝 Seinen Service anfordern",detailSupprimer:"🗑️ Löschen",detailCréateur:"Ersteller:",detailAdminNote:"Admin: Bewertungen schreiben Kunden.",detailCreateurNote:"Ersteller: Bewertungen schreiben Kunden.",avisNote:"Bewertung 1 bis 5",avisText:"Deine Bewertung",avisLaisser:"Meine Bewertung abgeben",avisReponse:"Deine Antwort:",avisRepondre:"Antworten",tendanceAucune:"Noch kein Trend",tableauCompte:"Erstelle ein Konto, um deine Tafel zu sehen",authChoice:"Konto",signupBtn:"📝 Anmelden",loginBtn:"🔑 Einloggen",loginTitle:"Login",logout:"🚪 Ausloggen"},
+ja:{home:"ホーム",trend:"トレンド",star:"スター",tips:"ヒント",board:"ボード",settings:"設定",account:"アカウント",all:"すべて",join:"+ 登録 クライアント / クリエイター",create:"+ ショーケース作成",shareBtn:"ショーケースを共有",langLabel:"🌍 言語 - ページ全体が変わる",colorLabel:"🎨 サイトの色 - ページ全体が変わる",askColor:"この色をリクエスト",sponsor:"🤝 スポンサー",deleteAcc:"アカウントを削除",register:"登録 - あなたが選ぶ",createAcc:"アカウントを作成",search:"ショーケースを検索...",guest:"ゲスト",templatesTitle:"26 テンプレート - 職業を選ぶ",noVitrine:"まだショーケースがありません。",myVitrine:"🏪 マイショーケース",avisClients:"⭐ 顧客レビュー",repondreAvis:"💬 レビューに返信",repondreInfo:"あなたの返信は各レビューの下に表示されます。",sansRecherche:"ここに検索バーはありません。",tipsTitle:"💡 ヒント",tip1Title:"📸 1. 鮮明な写真",tip1Text:"自分の写真を使ってください。16:9フォーマット。",tip2Title:"⚡ 2. ブースト 2000F",tip2Text:"ブースト = 上に上がる。7日 = クラウン 👑",tip3Title:"👑 3. クラウン 5日",tip3Text:"クラウン = リファレンス。延長 540F。",tip4Title:"🤝 4. クリエイター同士",tip4Text:"クリエイターは他のクリエイターにサービスを依頼できます。",tip5Title:"🔥 5. 継続",tip5Text:"WhatsAppで素早く返信。",regleVitrines:"🏪 ショーケースのルール",regleGratuit:"無料：1ドメインにつき1ショーケース、最大2ドメイン。",reglePayant:"有料1000F：同じドメインに2ショーケース = 1000F / 3番目のドメイン = 1000F",demanderVitrineExtra:"追加ショーケース1000Fをリクエスト",abo:"月額5000Fのサブスクリプション",retour:"クリエイター → クライアント - 2500F",demander3e:"3番目のアカウントをリクエスト",adminTitle:"👑 ADMIN - 時間制限なし",adminInfo:"すべて手動で確認します。確認されると自動的に動作します。",adminBack:"← クライアントモードに戻る",adminDemandes:"確認するリクエスト",adminVitrines:"ショーケース",adminAucune:"リクエストなし",authTitle:"登録 - あなたが選ぶ",authRole:"登録したいタイプ：",authNom:"名前",authEmail:"メール",authPass:"パスワード",authPhoto:"📸 プロフィール写真 - オプション",authPhotoInfo:"すべての形式を受け付けます。空の場合 → デフォルトのUnsplash写真。",authLoc:"場所",createVitrineTitle:"ショーケースを作成",vNom:"ショーケース名",vLieu:"場所",vPhoto:"📸 ショーケース写真 - 自分の写真をアップロード",vPhotoInfo:"すべての形式を受け付けます。",vDesc:"説明",vCreer:"ショーケースを作成",fermer:"閉じる",notifTitle:"通知",notifAucune:"通知なし",adminCodeTitle:"👑 管理者コード",adminCodeInfo:"MLAEロゴ → 管理者 → コード → 入力。",adminCodePlaceholder:"管理者コード",adminEnter:"管理者として入る",adminCodeFaux:"コードが間違っています",compte:"アカウント",profil:"プロフィール",detailAvis:"顧客レビュー：",detailAucunAvis:"まだレビューはありません。",detailWa:"💬 WhatsApp直接",detailDiscuter:"💬 このクリエイターとチャット",detailPartager:"🔗 共有",detailBoost:"ブースト2000Fをリクエスト",detailCouronne:"クラウン延長540F",detailService:"🤝 サービスを依頼",detailSupprimer:"🗑️ 削除",detailCréateur:"クリエイター：",detailAdminNote:"管理者：レビューはクライアントが投稿します。",detailCreateurNote:"クリエイター：レビューはクライアントが投稿します。",avisNote:"評価1〜5",avisText:"あなたのレビュー",avisLaisser:"レビューを投稿",avisReponse:"あなたの返信：",avisRepondre:"返信",tendanceAucune:"まだトレンドはありません",tableauCompte:"アカウントを作成してボードを見る",authChoice:"アカウント",signupBtn:"📝 登録",loginBtn:"🔑 ログイン",loginTitle:"ログイン",logout:"🚪 ログアウト"},
+zh:{home:"首页",trend:"趋势",star:"明星",tips:"技巧",board:"看板",settings:"设置",account:"账户",all:"全部",join:"+ 注册 客户 / 创作者",create:"+ 创建我的橱窗",shareBtn:"分享我的橱窗",langLabel:"🌍 语言 - 整个页面变化",colorLabel:"🎨 网站颜色 - 整个页面变化",askColor:"申请此颜色",sponsor:"🤝 赞助",deleteAcc:"删除我的账户",register:"注册 - 你选择",createAcc:"创建我的账户",search:"搜索橱窗...",guest:"访客",templatesTitle:"26 模板 - 选择你的职业",noVitrine:"暂无橱窗。",myVitrine:"🏪 我的橱窗",avisClients:"⭐ 客户评价",repondreAvis:"💬 回复评价",repondreInfo:"你的回复显示在每条评价下方。",sansRecherche:"这里没有搜索栏。",tipsTitle:"💡 技巧",tip1Title:"📸 1. 清晰照片",tip1Text:"使用你自己的照片。16:9格式。",tip2Title:"⚡ 2. 推广 2000F",tip2Text:"推广 = 你排名上升。7天 = 皇冠 👑",tip3Title:"👑 3. 皇冠 5天",tip3Text:"皇冠 = 参考。延长 540F。",tip4Title:"🤝 4. 创作者之间",tip4Text:"创作者可以请求另一位创作者的服务。",tip5Title:"🔥 5. 坚持",tip5Text:"在WhatsApp上快速回复。",regleVitrines:"🏪 橱窗规则",regleGratuit:"免费：每个领域1个橱窗，最多2个领域。",reglePayant:"付费1000F：同一领域2个橱窗 = 1000F / 第3个领域 = 1000F",demanderVitrineExtra:"申请额外橱窗 1000F",abo:"订阅 5000F/月",retour:"创作者 → 客户 - 2500F",demander3e:"申请第3个账户",adminTitle:"👑 管理员 - 无时间限制",adminInfo:"你手动确认一切，确认后自动生效。",adminBack:"← 返回客户模式",adminDemandes:"待确认的请求",adminVitrines:"橱窗",adminAucune:"无请求",authTitle:"注册 - 你选择",authRole:"我想注册为：",authNom:"姓名",authEmail:"邮箱",authPass:"密码",authPhoto:"📸 头像 - 可选",authPhotoInfo:"接受所有格式。如果为空 → 默认Unsplash照片。",authLoc:"位置",createVitrineTitle:"创建我的橱窗",vNom:"橱窗名称",vLieu:"地点",vPhoto:"📸 橱窗照片 - 上传你的照片",vPhotoInfo:"接受所有格式。",vDesc:"描述",vCreer:"创建橱窗",fermer:"关闭",notifTitle:"通知",notifAucune:"无通知",adminCodeTitle:"👑 管理员代码",adminCodeInfo:"MLAE标志 → 管理员 → 代码 → 进入。",adminCodePlaceholder:"你的管理员代码",adminEnter:"进入管理员",adminCodeFaux:"代码错误",compte:"账户",profil:"个人资料",detailAvis:"客户评价：",detailAucunAvis:"暂无评价。",detailWa:"💬 WhatsApp直接",detailDiscuter:"💬 与此创作者聊天",detailPartager:"🔗 分享",detailBoost:"申请推广 2000F",detailCouronne:"延长皇冠 540F",detailService:"🤝 申请他的服务",detailSupprimer:"🗑️ 删除",detailCréateur:"创作者：",detailAdminNote:"管理员：评价由客户发布。",detailCreateurNote:"创作者：评价由客户发布。",avisNote:"评分1到5",avisText:"你的评价",avisLaisser:"发表我的评价",avisReponse:"你的回复：",avisRepondre:"回复",tendanceAucune:"暂无趋势",tableauCompte:"创建账户查看你的看板",authChoice:"账户",signupBtn:"📝 注册",loginBtn:"🔑 登录",loginTitle:"登录",logout:"🚪 退出登录"},
+ko:{home:"홈",trend:"트렌드",star:"별",tips:"팁",board:"보드",settings:"설정",account:"계정",all:"전체",join:"+ 가입 고객 / 크리에이터",create:"+ 내 쇼케이스 만들기",shareBtn:"내 쇼케이스 공유",langLabel:"🌍 언어 - 전체 페이지 변경",colorLabel:"🎨 사이트 색상 - 전체 페이지 변경",askColor:"이 색상 요청",sponsor:"🤝 후원",deleteAcc:"내 계정 삭제",register:"가입 - 당신이 선택",createAcc:"내 계정 만들기",search:"쇼케이스 검색...",guest:"손님",templatesTitle:"26 템플릿 - 직업을 선택하세요",noVitrine:"아직 쇼케이스가 없습니다.",myVitrine:"🏪 내 쇼케이스",avisClients:"⭐ 고객 리뷰",repondreAvis:"💬 리뷰에 답장",repondreInfo:"답장은 각 리뷰 아래에 표시됩니다.",sansRecherche:"여기에는 검색창이 없습니다.",tipsTitle:"💡 팁",tip1Title:"📸 1. 선명한 사진",tip1Text:"자신의 사진을 사용하세요. 16:9 형식.",tip2Title:"⚡ 2. 부스트 2000F",tip2Text:"부스트 = 위로 올라감. 7일 = 왕관 👑",tip3Title:"👑 3. 왕관 5일",tip3Text:"왕관 = 레퍼런스. 연장 540F.",tip4Title:"🤝 4. 크리에이터끼리",tip4Text:"크리에이터는 다른 크리에이터에게 서비스를 요청할 수 있습니다.",tip5Title:"🔥 5. 끈기",tip5Text:"WhatsApp에서 빠르게 답장하세요.",regleVitrines:"🏪 쇼케이스 규칙",regleGratuit:"무료: 도메인당 1개 쇼케이스, 최대 2개 도메인.",reglePayant:"유료 1000F: 같은 도메인 2개 쇼케이스 = 1000F / 3번째 도메인 = 1000F",demanderVitrineExtra:"추가 쇼케이스 1000F 요청",abo:"구독 5000F/월",retour:"크리에이터 → 고객 - 2500F",demander3e:"3번째 계정 요청",adminTitle:"👑 관리자 - 시간 제한 없음",adminInfo:"모든 것을 수동으로 확인합니다. 확인되면 자동으로 작동합니다.",adminBack:"← 고객 모드로 돌아가기",adminDemandes:"확인할 요청",adminVitrines:"쇼케이스",adminAucune:"요청 없음",authTitle:"가입 - 당신이 선택",authRole:"가입 유형:",authNom:"이름",authEmail:"이메일",authPass:"비밀번호",authPhoto:"📸 프로필 사진 - 선택사항",authPhotoInfo:"모든 형식 허용. 비어 있으면 → 기본 Unsplash 사진.",authLoc:"위치",createVitrineTitle:"내 쇼케이스 만들기",vNom:"쇼케이스 이름",vLieu:"장소",vPhoto:"📸 쇼케이스 사진 - 자신의 사진 업로드",vPhotoInfo:"모든 형식 허용.",vDesc:"설명",vCreer:"쇼케이스 만들기",fermer:"닫기",notifTitle:"알림",notifAucune:"알림 없음",adminCodeTitle:"👑 관리자 코드",adminCodeInfo:"MLAE 로고 → 관리자 → 코드 → 입력.",adminCodePlaceholder:"관리자 코드",adminEnter:"관리자로 입장",adminCodeFaux:"코드가 틀렸습니다",compte:"계정",profil:"프로필",detailAvis:"고객 리뷰:",detailAucunAvis:"아직 리뷰가 없습니다.",detailWa:"💬 WhatsApp 직접",detailDiscuter:"💬 이 크리에이터와 채팅",detailPartager:"🔗 공유",detailBoost:"부스트 2000F 요청",detailCouronne:"왕관 연장 540F",detailService:"🤝 그의 서비스 요청",detailSupprimer:"🗑️ 삭제",detailCréateur:"크리에이터:",detailAdminNote:"관리자: 리뷰는 고객이 작성합니다.",detailCreateurNote:"크리에이터: 리뷰는 고객이 작성합니다.",avisNote:"평점 1~5",avisText:"당신의 리뷰",avisLaisser:"리뷰 남기기",avisReponse:"당신의 답장:",avisRepondre:"답장",tendanceAucune:"아직 트렌드 없음",tableauCompte:"계정을 만들어 보드를 확인하세요",authChoice:"계정",signupBtn:"📝 가입",loginBtn:"🔑 로그인",loginTitle:"로그인",logout:"🚪 로그아웃"}
+};
+
+function changeLang(){
+  let l=document.getElementById('lang').value; let d=LANG_ALL[l]; if(!d) return;
+  document.querySelectorAll('[data-t]').forEach(el=>{ let k=el.getAttribute('data-t'); if(d[k]) el.innerText=d[k]; });
+  document.querySelectorAll('[data-p]').forEach(el=>{ let k=el.getAttribute('data-p'); if(d[k]) el.placeholder=d[k]; });
+  document.getElementById('search').placeholder=d.search;
+  if(!user) document.getElementById('userLabel').innerText=d.guest;
+  localStorage.setItem('mlae_lang',l); document.documentElement.lang=l;
+  render();
+}
+
+async function checkPhotoProfil(input){
+  let f=input.files[0]; if(!f) return;
+  let data=await compressImage(f, 400, 0.75);
+  window._uPhotoData=data;
+  let p=document.getElementById('uPhotoPreview'); p.src=data; p.style.display='block';
+}
+async function checkPhotoVitrine(input){
+  let f=input.files[0]; if(!f) return;
+  let data=await compressImage(f, 900, 0.75);
+  window._vPhotoData=data;
+  let p=document.getElementById('vPhotoPreview'); p.src=data; p.style.display='block';
+}
+
+function checkInteraction(){ if(!user && !isAdmin){ alert("Crée un compte ou connecte-toi"); openAuthChoice(); return false;} return true;}
+
+function openProfile(){
+  if(!user) return openAuthChoice();
+  let photoProfil = user.photo || DEFAULT_AVATAR;
+  document.getElementById('detailContent').innerHTML=`<img src="${photoProfil}" style="width:80px;height:80px;border-radius:50%;object-fit:cover"><h3>${user.nom} - ${user.role}</h3><p>${user.loc||""}</p><p style="font-size:12px;color:#666">${user.email}</p>`;
+  openModal('detailModal');
+}
+
+const TEMPLATES = [
+{name:"Maquis / Restaurant", photo:"https://images.unsplash.com/photo-1544025162-d76694265947?w=600"},
+{name:"Coiffure", photo:"https://images.unsplash.com/photo-1562322140-8baeececf3df?w=600"},
+{name:"Couture", photo:"https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=600"},
+{name:"Boutique Vêtements", photo:"https://images.unsplash.com/photo-1445205170230-053b83016050?w=600"},
+{name:"Beauté / Esthétique", photo:"https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600"},
+{name:"Bar / Boisson", photo:"https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=600"},
+{name:"Boulangerie / Pâtisserie", photo:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600"},
+{name:"Coiffure Homme / Barbier", photo:"https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600"},
+{name:"Onglerie / Make-up", photo:"https://images.unsplash.com/photo-1604654894610-df63bc536371?w=600"},
+{name:"Cosmétique", photo:"https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600"},
+{name:"Auto / Moto / Pièces", photo:"https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600"},
+{name:"Électronique / Téléphone", photo:"https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600"},
+{name:"Électroménager", photo:"https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=600"},
+{name:"Meubles / Décoration", photo:"https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600"},
+{name:"Supermarché / Alimentation", photo:"https://images.unsplash.com/photo-1542838132-92c53300491e?w=600"},
+{name:"Pharmacie / Santé", photo:"https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600"},
+{name:"Sport / Fitness", photo:"https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600"},
+{name:"Hôtel / Appartement", photo:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600"},
+{name:"Immobilier / Location", photo:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600"},
+{name:"Services / Réparation", photo:"https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=600"},
+{name:"Agriculture / Marché", photo:"https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=600"},
+{name:"Bijouterie / Accessoires", photo:"https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600"},
+{name:"Chaussures / Sacs", photo:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"},
+{name:"Photographie / Événementiel", photo:"https://images.unsplash.com/photo-1519741497674-611481863552?w=600"},
+{name:"Entreprise", photo:"https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600"},
+{name:"Autre", photo:"https://images.unsplash.com/photo-1521791136064-7986c2920216?w=600"}
+];
+const CATS = TEMPLATES.map(t=>t.name);
+
+async function createVitrine(){
+  if(!checkInteraction()) return;
+  let cat=document.getElementById('vCat').value;
+  let photo=window._vPhotoData||""; if(!photo) return alert("Photo OBLIGATOIRE");
+  let ownerName = user ? user.nom : "Admin";
+  let ownerId = user ? user.email : ADMIN_EMAIL;
+  if(!isAdmin && user){
+    let mesVitrines = vitrines.filter(v=>v.owner===user.nom);
+    let domaines = [...new Set(mesVitrines.map(v=>v.cat))];
+    let nbDansCeDomaine = mesVitrines.filter(v=>v.cat===cat).length;
+    let isExtra=false, raison="";
+    if(nbDansCeDomaine>=1){ isExtra=true; raison="2 vitrines même domaine ("+cat+") = 1000F"; }
+    else if(domaines.length>=2){ isExtra=true; raison="3ème domaine ("+cat+") = 1000F"; }
+    if(isExtra){
+      let deja = requests.find(r=>r.type.includes("Vitrine extra") && r.type.includes(cat) && r.status==="Confirmé" && r.from.includes(user.nom));
+      if(!deja){
+        if(confirm(raison+". Demander à l'Admin ? 1000F")){
+          await COL_R.add({type:"Vitrine extra 1000F - "+raison, from:user.nom+" ("+user.role+")", fromEmail: user.email, date:Date.now(), status:"En attente", extraCat:cat, extraOwner:user.nom});
+          await addNotif("🆕 Demande vitrine extra par "+user.nom+" ("+cat+")", ADMIN_EMAIL);
+          alert("Demande envoyée. L'Admin doit confirmer.");
+        }
+        return;
+      }
+    }
+  }
+  await COL_V.add({nom:document.getElementById('vNom').value||"Ma vitrine", lieu:document.getElementById('vLieu').value||"Cotonou", cat:cat, photo:photo, desc:document.getElementById('vDesc').value||"", avis:[], boosted:false, boostDate:null, crown:false, crownUntil:null, owner:ownerName, ownerId:ownerId, createdAt:Date.now()});
+  window._vPhotoData="";
+  closeModal('createModal');
+  alert("Vitrine créée !");
+}
+
+function renderTemplates(){
+  let l=document.getElementById('lang').value||'fr'; let d=LANG_ALL[l]||LANG_ALL.fr;
+  let html = `<h3 style="margin:18px 0">${d.templatesTitle}</h3><div class="grid">`;
+  html += TEMPLATES.map(t => `<div class="card" onclick="chooseTemplate('${t.name}')"><img src="${t.photo}"><div class="p"><b>${t.name}</b></div></div>`).join('');
+  html += `</div>`;
+  document.getElementById('templates').innerHTML = html;
+}
+function chooseTemplate(catName){
+  if(!checkInteraction()) return;
+  if(!isAdmin && user && user.role!=="Créateur"){ alert("Tu es Client. Crée un compte Créateur."); openModal('signupModal'); return; }
+  document.getElementById('vCat').value=catName;
+  openModal('createModal');
+}
+
+function renderTableau(){
+  let box=document.getElementById('tableauBox'); if(!box) return;
+  if(!user && !isAdmin){ box.innerHTML="<p>Crée un compte pour voir ton tableau de bord.</p>"; return; }
+  let html="";
+  if(isAdmin || (user && user.email===ADMIN_EMAIL)){
+    let totalAvis = vitrines.reduce((s,v)=>s+((v.avis||[]).length),0);
+    let boost = vitrines.filter(v=>v.boosted).length;
+    let crown = vitrines.filter(v=>v.crown).length;
+    let demandesAttente = requests.filter(r=>r.status==="En attente").length;
+    let demandesConf = requests.filter(r=>r.status==="Confirmé").length;
+    let demandesRef = requests.filter(r=>r.status==="Refusé").length;
+    html+=`<div class="adminBox"><b>👑 Tableau Admin</b></div>
+      <div class="adminBox">🏪 Vitrines : <b>${vitrines.length}</b> | ⚡ Boost actifs : <b>${boost}</b> | 👑 Couronnes : <b>${crown}</b></div>
+      <div class="adminBox">⭐ Total avis : <b>${totalAvis}</b></div>
+      <div class="adminBox">📩 Demandes : ⏳ <b>${demandesAttente}</b> en attente | ✅ <b>${demandesConf}</b> confirmées | ❌ <b>${demandesRef}</b> refusées</div>`;
+  }
+  if(user){
+    let mine=vitrines.filter(v=>v.owner===user.nom);
+    let mesAvis=mine.reduce((s,v)=>s+((v.avis||[]).length),0);
+    let mesDemAtt=requests.filter(r=>r.fromEmail===user.email && r.status==="En attente").length;
+    let mesDemConf=requests.filter(r=>r.fromEmail===user.email && r.status==="Confirmé").length;
+    html+=`<div class="adminBox"><b>👤 Mon compte</b></div>
+      <div class="adminBox">Nom : <b>${user.nom}</b> | Rôle : <b>${user.role}</b></div>
+      <div class="adminBox">🏪 Mes vitrines : <b>${mine.length}</b> | ⭐ Mes avis : <b>${mesAvis}</b></div>
+      <div class="adminBox">📩 Mes demandes : ⏳ <b>${mesDemAtt}</b> en attente | ✅ <b>${mesDemConf}</b> confirmées</div>`;
+  }
+  box.innerHTML=html;
+}
+
+function render(){
+  let q=(document.getElementById('search').value||"").toLowerCase();
+  let list=vitrines.filter(v=>(filterCat==='Tous'||v.cat===filterCat)&&(v.nom||"").toLowerCase().includes(q));
+  list.sort((a,b)=>((b.crown?2:0)+(b.boosted?1:0))-((a.crown?2:0)+(a.boosted?1:0)));
+  let l=document.getElementById('lang').value||'fr'; let d=LANG_ALL[l]||LANG_ALL.fr;
+  document.getElementById('vitrines').innerHTML=list.map(v=>`<div class="card" onclick="openDetail('${v.id}')"><img src="${v.photo}"><div class="p"><b>${v.nom}</b><br>📍 ${v.lieu}<br><span class="badge">${v.cat}</span> ${v.boosted?'<span class="badge">BOOST</span>':''} ${v.crown?'<span class="crown">👑 Référence</span>':''}<br>${(v.avis||[]).length===0 ? '<small>Aucun avis pour le moment</small>' : '⭐ '+((v.avis||[]).reduce((a,b)=>a+b.note,0)/(v.avis||[]).length).toFixed(1)+' ('+(v.avis||[]).length+' avis)'}</div></div>`).join('');
+  if(vitrines.length===0 && filterCat==='Tous' && !q){ document.getElementById('vitrines').innerHTML=`<p>${d.noVitrine}</p>`; }
+  renderTemplates();
+  document.getElementById('tendanceList').innerHTML=vitrines.filter(v=>v.boosted||v.crown).map(v=>`<div class="card" onclick="openDetail('${v.id}')"><img src="${v.photo}"><div class="p"><b>${v.nom}</b> - ${v.cat} ${v.crown?'👑':''}</div></div>`).join('')||d.tendanceAucune;
+  if(user) document.getElementById('userLabel').innerText=user.nom+" ("+user.role+")";
+  let sel=document.getElementById('vCat'); if(sel && sel.options.length===0){ CATS.forEach(c=>{let o=document.createElement('option');o.text=c;o.value=c;sel.add(o)}); }
+  if(currentColor && (FREE_COLORS[currentColor]||PAID_COLORS[currentColor]||PREMIUM_COLORS[currentColor])){
+    let c=FREE_COLORS[currentColor]||PAID_COLORS[currentColor];
+    if(c){ document.documentElement.style.setProperty('--main',c); document.querySelector('aside').style.background=c; }
+    else if(PREMIUM_COLORS[currentColor]){ document.body.style.background=PREMIUM_COLORS[currentColor]; }
+  }
+}
+
+function openDetail(id){
+  if(!checkInteraction()) return;
+  let v=vitrines.find(x=>x.id===id); if(!v) return; if(!v.avis) v.avis=[];
+  let avisHtml = v.avis.length===0 ? "<p>Aucun avis pour le moment.</p>" : v.avis.map(a=>`<p>⭐ ${a.note} - ${a.text} <small>par ${a.by}</small>${a.reponse ? `<br><b>Réponse créateur :</b> ${a.reponse}` : ""}</p>`).join('');
+  let waLink = `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent("Bonjour, j'ai vu ta vitrine "+v.nom+" sur MLAE")}`;
+  let reviewForm = (user && user.role==="Client") ? `<input id="avisNote" type="number" min="1" max="5" placeholder="Note 1 à 5"><input id="avisText" placeholder="Ton avis"><button class="btn" onclick="addAvis('${v.id}')">Laisser mon avis</button>` : (isAdmin ? `<p>Admin : les avis c'est le client qui les met.</p>` : `<p>Créateur : l'avis c'est le client qui le met.</p>`);
+  if(user && user.role==="Client"){
+    document.getElementById('detailContent').innerHTML=`<img src="${v.photo}" style="width:100%;border-radius:12px"><h3>${v.nom} ${v.crown?'👑':''} ${v.boosted?'⚡ BOOST':''}</h3><p>${v.desc||''}</p><p>📍 ${v.lieu} | 👤 ${v.owner}</p><h4>Avis clients :</h4>${avisHtml}${reviewForm}<a href="${waLink}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none">💬 WhatsApp direct</a><button class="btn" onclick="shareOne('${v.nom}')">🔗 Partager</button><button class="btn" onclick="requestAction('Boost 2000F pour ${v.nom}')">Demander Boost 2000F</button><button class="btn" onclick="requestAction('Prolonger Couronne 540F pour ${v.nom}')">Prolonger Couronne 540F</button>`;
+  } else {
+    document.getElementById('detailContent').innerHTML=`<img src="${v.photo}" style="width:100%;border-radius:12px"><h3>👤 Créateur : ${v.owner} - ${v.nom}</h3><p>${v.desc||''}</p><p>📍 ${v.lieu}</p><h4>Avis clients :</h4>${avisHtml}<a href="${waLink}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none">💬 Discuter avec ce Créateur</a><button class="btn" onclick="requestAction('Demander service à ${v.owner} pour ${v.nom}')">🤝 Demander son service</button><button class="btn" onclick="shareOne('${v.nom}')">🔗 Partager</button>${(isAdmin || (user && v.owner===user.nom)) ? `<button class="btn btn2" onclick="deleteVitrine('${v.id}')">🗑️ Supprimer</button>` : ''}`;
+  }
+  openModal('detailModal');
+}
+async function addAvis(id){
+  if(!checkInteraction()) return;
+  if(!user || user.role!=="Client") return alert("Seul le client met l'avis");
+  let note=parseInt(document.getElementById('avisNote').value);
+  let text=document.getElementById('avisText').value;
+  if(!note||!text) return alert("Mets une note et ton avis");
+  let v=vitrines.find(x=>x.id===id);
+  let cur=[].concat(v.avis||[]);
+  cur.push({note:note, text:text, by:user.nom});
+  await COL_V.doc(id).update({avis:cur});
+  alert("Merci ! Avis ajouté.");
+  closeModal('detailModal');
+}
+async function deleteVitrine(id){
+  if(!isAdmin && !user) return;
+  if(!confirm("Supprimer cette vitrine ?")) return;
+  await COL_V.doc(id).delete();
+  closeModal('detailModal');
+}
+
+function renderEtoile(){
+  if(!user){ document.getElementById('myVitrineBox').innerHTML="<p>Crée un compte pour voir ta vitrine.</p>"; document.getElementById('avisBox').innerHTML=""; return; }
+  let mes = vitrines.filter(v=>v.owner===user.nom);
+  document.getElementById('myVitrineBox').innerHTML = mes.length===0 ? "<p>Tu n'as pas encore de vitrine.</p>" : mes.map(v=>`<div class="card"><img src="${v.photo}"><div class="p"><b>${v.nom}</b> - ${v.cat}<br>📍 ${v.lieu}</div></div>`).join('');
+  let html="";
+  mes.forEach(v=>{
+    if(!v.avis) v.avis=[];
+    if(v.avis.length===0) html+=`<p>${v.nom} : Aucun avis pour le moment.</p>`;
+    v.avis.forEach((a,i)=>{
+      html+=`<div class="adminBox"><b>${v.nom}</b><br>⭐ ${a.note} - ${a.text} <small>par ${a.by}</small><br>${a.reponse ? "Ta réponse : "+a.reponse : `<input id="rep-${v.id}-${i}" placeholder="Réponds à cet avis..."><button class="btn" onclick="repondreAvis('${v.id}',${i})">Répondre</button>`}</div>`;
+    });
+  });
+  document.getElementById('avisBox').innerHTML = html || "<p>Aucun avis.</p>";
+}
+async function repondreAvis(vitrineId, avisIndex){
+  let v = vitrines.find(x=>x.id===vitrineId);
+  let rep = document.getElementById(`rep-${vitrineId}-${avisIndex}`).value;
+  if(!rep) return alert("Écris ta réponse");
+  let cur=[].concat(v.avis||[]);
+  cur[avisIndex].reponse = rep;
+  await COL_V.doc(vitrineId).update({avis:cur});
+  alert("Réponse envoyée !");
+  renderEtoile();
+}
+
+function shareOne(nom){
+  if(!checkInteraction()) return;
+  let t="Regarde "+nom+" sur MLAE";
+  if(navigator.share) navigator.share({title:"MLAE",text:t,url:location.href});
+  else alert(t);
+}
+function shareAll(){ if(!checkInteraction()) return; shareOne(user?user.nom:"MLAE"); }
+
+async function requestAction(type){
+  if(!checkInteraction()) return;
+  await COL_R.add({type:type, from:user.nom+" ("+user.role+")", fromEmail: user.email, date:Date.now(), status:"En attente"});
+  await addNotif("🆕 "+type+" par "+user.nom, ADMIN_EMAIL);
+  alert("Demande envoyée à l'Admin : "+type);
+}
+
+function renderMesDemandes(){
+  let box = document.getElementById('mesDemandesBox');
+  if(!box) return;
+  if(!user){ box.innerHTML = "<p>Connecte-toi pour voir tes demandes.</p>"; return; }
+  let mes = requests.filter(r => r.fromEmail === user.email && r.status === "En attente");
+  box.innerHTML = mes.length === 0
+    ? "<p>Aucune demande en attente.</p>"
+    : mes.map(r => `<div class="adminBox"><b>${r.type}</b><br>${new Date(r.date).toLocaleString()} - ${r.status}<br><button class="btn btn2" onclick="annulerDemande('${r.id}')">❌ Annuler ma demande</button></div>`).join('');
+}
+async function annulerDemande(id){
+  if(!confirm("Annuler cette demande ?")) return;
+  try{
+    await COL_R.doc(id).delete();
+    alert("Demande annulée.");
+  }catch(e){ alert("Impossible d'annuler : "+e.message); }
+}
+
+document.getElementById('mlaeLogo').addEventListener('click',()=>{ document.getElementById('logoMenu').classList.toggle('hidden'); });
+function checkAdmin(){
+  let code=document.getElementById('adminCode').value;
+  if(!user || user.email !== ADMIN_EMAIL){
+    document.getElementById('adminError').innerText="Accès réservé à l'admin";
+    return;
+  }
+  if(code!==ADMIN_CODE){
+    adminFails++;
+    if(adminFails>=3){ alert("3 faux codes"); }
+    else document.getElementById('adminError').innerText="Code faux";
+    return;
+  }
+  adminFails=0; isAdmin=true; localStorage.setItem('mlae_isAdmin','1');
+  closeModal('adminModal');
+  document.getElementById('logoMenu').classList.add('hidden');
+  showTab('admin');
+  renderAdmin();
+  alert("Bienvenue en Admin.");
+}
+function backToClient(){
+  isAdmin=false; localStorage.setItem('mlae_isAdmin','0');
+  showTab('accueil');
+  alert("Tu es repassé en mode Client.");
+  render();
+}
+function renderAdmin(){
+  document.getElementById('adminStats').innerHTML=`<div class="adminBox">Vitrines: ${vitrines.length} | Demandes: ${requests.length} | Couleurs débloquées: ${unlocked.join(', ')} | Couleur actuelle: ${currentColor}</div>`;
+  document.getElementById('adminRequests').innerHTML=requests.map(r=>`<div class="adminBox"><b>${r.type}</b><br>De: ${r.from} - ${new Date(r.date).toLocaleString()} - ${r.status}<br><button onclick="confirmRequest('${r.id}')">✅ CONFIRMER</button> <button onclick="refuseRequest('${r.id}')">❌ REFUSER</button></div>`).join('')||"Aucune demande";
+  document.getElementById('adminVitrines').innerHTML=vitrines.map(v=>`<div class="adminBox">${v.nom} - ${v.cat} (${v.owner})<br><button onclick="adminBoost('${v.id}')">⚡ BOOSTER</button> <button onclick="adminCrown('${v.id}')">👑 Couronne</button> <button onclick="deleteVitrine('${v.id}')">🗑️ Supprimer</button></div>`).join('');
+}
+async function confirmRequest(id){
+  let r=requests.find(x=>x.id===id); if(!r) return;
+  await COL_R.doc(id).update({status:"Confirmé"});
+  if(r.color){
+    await COL_U.add({color: r.color, clientId: r.fromEmail, date: Date.now()});
+    await addNotif("✅ Admin a confirmé : Couleur "+r.color+" débloquée", r.fromEmail);
+    alert("✅ Couleur "+r.color+" "+r.price+"F débloquée pour "+r.from.split(" (")[0]+" uniquement.");
+  } else if(r.extraCat){
+    await addNotif("✅ Admin a confirmé : Vitrine extra débloquée ("+r.extraCat+")", r.fromEmail);
+    alert("✅ Vitrine extra 1000F débloquée pour "+r.extraOwner+" dans "+r.extraCat);
+  } else if(r.type.includes("Boost")){
+    let nomVitrine = r.type.replace("Boost 2000F pour ","").trim();
+    let v = vitrines.find(x=>x.nom===nomVitrine);
+    if(v){
+      await COL_V.doc(v.id).update({boosted:true, boostDate:Date.now()});
+      for(let x of vitrines){
+        if(x.id!==v.id && x.cat===v.cat && x.boosted) await COL_V.doc(x.id).update({boosted:false});
+      }
+      await addNotif("✅ Admin a confirmé : Boost activé pour "+v.nom, r.fromEmail);
+      alert("✅ Boost activé pour "+v.nom+" !");
+    } else { alert("⚠️ Boost confirmé mais vitrine introuvable."); }
+  } else if(r.type.includes("Prolonger Couronne")){
+    let nomVitrine = r.type.replace("Prolonger Couronne 540F pour ","").trim();
+    let v = vitrines.find(x=>x.nom===nomVitrine);
+    if(v){
+      let until = (v.crownUntil||Date.now()) + 5*86400000;
+      await COL_V.doc(v.id).update({crown:true, crownUntil:until});
+      await addNotif("✅ Admin a confirmé : Couronne prolongée pour "+v.nom, r.fromEmail);
+      alert("✅ Couronne prolongée 5 jours pour "+v.nom+" !");
+    } else { alert("⚠️ Couronne confirmée mais vitrine introuvable."); }
+  } else if(r.type.includes("Abonnement")){
+    let emailUser = r.fromEmail;
+    if(!emailUser){ alert("⚠️ Email manquant"); return; }
+    await COL_USER.doc(emailUser).set({comptes:99, abonne:true}, {merge:true});
+    await addNotif("✅ Admin a confirmé : Abonnement activé", emailUser);
+    alert("✅ Abonnement activé pour "+emailUser+" !");
+  } else if(r.type.includes("Retour Créateur")){
+    let emailUser = r.fromEmail;
+    if(!emailUser){ alert("⚠️ Email manquant"); return; }
+    await COL_USER.doc(emailUser).set({role:"Client"}, {merge:true});
+    await addNotif("✅ Admin a confirmé : Tu es repassé Client", emailUser);
+    alert("✅ "+emailUser+" est repassé Client !");
+  } else if(r.type.includes("3ème compte")){
+    let emailUser = r.fromEmail;
+    if(!emailUser){ alert("⚠️ Email manquant"); return; }
+    await COL_USER.doc(emailUser).set({comptes:3}, {merge:true});
+    await addNotif("✅ Admin a confirmé : 3ème compte débloqué", emailUser);
+    alert("✅ 3ème compte débloqué pour "+emailUser+" !");
+  } else {
+    await addNotif("✅ Admin a confirmé : "+r.type, r.fromEmail);
+    alert("✅ Confirmé : "+r.type);
+  }
+}
+async function refuseRequest(id){
+  let r=requests.find(x=>x.id===id); if(!r) return;
+  await COL_R.doc(id).update({status:"Refusé"});
+  await addNotif("❌ Admin a refusé : "+r.type, r.fromEmail);
+  alert("Refusé - Rien ne change.");
+}
+async function adminBoost(id){
+  let v=vitrines.find(x=>x.id===id);
+  await COL_V.doc(id).update({boosted:true, boostDate:Date.now()});
+  for(let x of vitrines){
+    if(x.id!==id && x.cat===v.cat && x.boosted) await COL_V.doc(x.id).update({boosted:false});
+  }
+  await addNotif(v.nom+" boosté par Admin", v.ownerId);
+  alert(v.nom+" boosté !");
+}
+async function adminCrown(id){
+  let v=vitrines.find(x=>x.id===id);
+  await COL_V.doc(id).update({crown:true, crownUntil:Date.now()+5*86400000});
+  await addNotif("👑 Couronne donnée à "+v.nom, v.ownerId);
+  alert("Couronne 5 jours accordée");
+}
+async function deleteMyAccount(){
+  if(!confirm("Supprimer ton compte ?")) return;
+  if(user && user.email){
+    let mes = vitrines.filter(v=>v.owner===user.nom);
+    for(let v of mes) await COL_V.doc(v.id).delete();
+    await COL_USER.doc(user.email).delete();
+    await auth.currentUser.delete();
+  }
+  user=null;
+  alert("Compte supprimé.");
+  location.reload();
+}
+
+document.getElementById('lang').value = localStorage.getItem('mlae_lang')||'fr';
+changeLang();
+if(currentColor && (FREE_COLORS[currentColor]||PAID_COLORS[currentColor]||PREMIUM_COLORS[currentColor])) applyColorReal(currentColor);
+if(isAdmin) showTab('admin');
+render();
+</script>
+</body>
+</html>
